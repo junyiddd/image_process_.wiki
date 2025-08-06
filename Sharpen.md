@@ -20,7 +20,7 @@
 - 加权融合不同层的细节，得到总的细节
 <img width="506" height="52" alt="image" src="https://github.com/user-attachments/assets/7e954dd6-bc6f-41e7-ad99-18fceb378bd8" />
 
-- 将D*加到I*上，实现细节增强
+- 将D* 加到 I* 上，实现细节增强
 
 注意：
   1. 这里w1、w2、w3分别被设为0.5、0.5、0.25
