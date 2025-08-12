@@ -118,6 +118,7 @@ X代表[x,y]像素坐标，gk表示拍摄的第K帧影像，nk代表零均值加
 - SteadyFlow VS MeshFlow
   - 相比于steadyflow通过计算光流并提取pixel profiles，meshflow基于网格顶点的方法计算更加高效
 <img width="807" height="311" alt="image" src="https://github.com/user-attachments/assets/c89afbe1-cc96-4170-a602-49813479ef54" />
+
   - meshflow通过规则的网格划分，在网格顶点进行motion计算，可以使用更加cheap的特征匹配算法，而不是optical flow这种expensive的算法
 
 ### Motion propagation
@@ -132,9 +133,12 @@ $$v_p = p - p'$$
 【key points】
 - 一个网格顶点会有多个特征点贡献的motion，通过中值滤波确定该顶点唯一的motion vector
 <img width="645" height="191" alt="image" src="https://github.com/user-attachments/assets/9b9a630b-badb-4585-995e-389fd19b9e60" />
+
 - 中值滤波之后获得一个稀疏的motion field，与steadyflow类似，但更稀疏，motion全部定义在划分的网格顶点上
+
 - 但由于多种因素影响，如mismatching，运动物体等，导致motion filed不够平滑（下图中的黄色箭头），因此再次进行中值滤波
 <img width="617" height="212" alt="image" src="https://github.com/user-attachments/assets/a05b0b59-b584-4048-8c94-4f8667143af0" />
+
 - 至此，通过两次中值滤波得到足够平滑的motion filed
 
 ### Vertex profiles generation
@@ -155,6 +159,8 @@ $$v_p = p - p'$$
 - Ft相应的会产生一个包含所有顶点的motion vector filed（Vt）（全局）
 - 局部残差motion：（residual motions）（局部）
 <img width="156" height="27" alt="image" src="https://github.com/user-attachments/assets/8183e4cd-f771-4b98-9889-5c0f1000db43" />
+
 - 最终的meshflow motion：（全局+局部）
 <img width="126" height="39" alt="image" src="https://github.com/user-attachments/assets/dda7fb5c-b7cd-424e-a6cd-4e5cb6b42d41" />
+
 - 对于一个特征点都没有的极端例子：直接使用全局Vt赋值给该顶点
