@@ -102,3 +102,59 @@ X代表[x,y]像素坐标，gk表示拍摄的第K帧影像，nk代表零均值加
 - 多帧对齐之后，对同像素位置的所有像素进行求平均
 - 求平均时，一些像素需要剔除掉（如misalignments,occlusions or dynamic objects）
 - 对于每个像素，对比其他帧像元和参考帧像元的intensity差值，通过一个经验阈值判断其是否为一致(consistent)像元
+
+******
+
+# 【MeshFlow】MeshFlow: Minimum Latency Online Video Stabilization
+
+【论文链接】[MeshFlow: Minimum Latency Online Video Stabilization](https://link.springer.com/chapter/10.1007/978-3-319-46466-4_48)
+
+【abstract】提出了meshflow motion model, meshflow是一个空间域平滑的motion filed。每个网格顶点有一个运动向量。顶点邻近的特征点运动向量复制给顶点，网格顶点最终motion向量由两次中值滤波确定。采用PAPS(Predicted Adaptive Path Smoothing)方法对vertex profile（即每个顶点收集的运动向量序列）进行路径平滑。
+
+## Methods
+### MeshFlow
+
+【key points】
+- SteadyFlow VS MeshFlow
+  - 相比于steadyflow通过计算光流并提取pixel profiles，meshflow基于网格顶点的方法计算更加高效
+<img width="807" height="311" alt="image" src="https://github.com/user-attachments/assets/c89afbe1-cc96-4170-a602-49813479ef54" />
+  - meshflow通过规则的网格划分，在网格顶点进行motion计算，可以使用更加cheap的特征匹配算法，而不是optical flow这种expensive的算法
+
+### Motion propagation
+【key points】
+- 通过相邻帧间匹配的特征点对(FAST + KLT)，计算该特征点的motion vector:
+$$v_p = p - p'$$
+- 将该motion传递给：以该点为中心，一定椭圆邻域内(3*3)的所有网格顶点
+<img width="822" height="315" alt="image" src="https://github.com/user-attachments/assets/86434c12-5108-41b2-84da-807bcd0cae00" />
+
+###  Median filter
+
+【key points】
+- 一个网格顶点会有多个特征点贡献的motion，通过中值滤波确定该顶点唯一的motion vector
+<img width="645" height="191" alt="image" src="https://github.com/user-attachments/assets/9b9a630b-badb-4585-995e-389fd19b9e60" />
+- 中值滤波之后获得一个稀疏的motion field，与steadyflow类似，但更稀疏，motion全部定义在划分的网格顶点上
+- 但由于多种因素影响，如mismatching，运动物体等，导致motion filed不够平滑（下图中的黄色箭头），因此再次进行中值滤波
+<img width="617" height="212" alt="image" src="https://github.com/user-attachments/assets/a05b0b59-b584-4048-8c94-4f8667143af0" />
+- 至此，通过两次中值滤波得到足够平滑的motion filed
+
+### Vertex profiles generation
+- 在每一个固定的网格顶点，逐帧收集motion vector，得到一个一维数组
+- 遍历所有顶点位置，得到vertex profiles
+
+### Robust Estimation
+【key points】
+【rich features】：确保特征点对足够、均匀
+- 为了避免在纹理较差的区域（如天空、白墙等）出现特征点较少的情况，对图像进行分割，在每个子图内设定局部阈值进行好特征点的提取
+
+【outlier rejection】：剔除错误的匹配点对
+- 将图像划分为4*4的子图，每个子图内进行局部的homography
+
+【Pre-warping】
+在估算meshflow前：
+- 通过全局homography （Ft）将t-1帧对齐到t帧
+- Ft相应的会产生一个包含所有顶点的motion vector filed（Vt）（全局）
+- 局部残差motion：（residual motions）（局部）
+<img width="156" height="27" alt="image" src="https://github.com/user-attachments/assets/8183e4cd-f771-4b98-9889-5c0f1000db43" />
+- 最终的meshflow motion：（全局+局部）
+<img width="126" height="39" alt="image" src="https://github.com/user-attachments/assets/dda7fb5c-b7cd-424e-a6cd-4e5cb6b42d41" />
+- 对于一个特征点都没有的极端例子：直接使用全局Vt赋值给该顶点
