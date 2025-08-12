@@ -49,45 +49,55 @@ X代表[x,y]像素坐标，gk表示拍摄的第K帧影像，nk代表零均值加
 【abstract】通过相邻帧间估算meshflow，对齐多帧，再通过融合对齐的多帧影像实现降噪
 
 ## methods
-pipeline
-[图片]
+### pipeline
+<img width="983" height="321" alt="image" src="https://github.com/user-attachments/assets/6d76d9a6-e5bd-40f3-b743-dbf395bc878c" />
+
 【key points】：
 - 相邻帧间估算meshflow
 - 通过一个滑动时间窗口（窗口大小包含5帧）逐帧融合
 - 窗口内以中间帧为参考，对齐其他帧，并融合，实现中间帧的降噪
-meshflow motion model
+
+### meshflow motion model
 1. 模型概览
-[图片]
+<img width="488" height="269" alt="image" src="https://github.com/user-attachments/assets/1ad1e11c-2a91-44fe-8054-89c2c2dc7988" />
+
 【key points】
 - 每个特征点都会估算出一个运动方向
 - 每个特征点的运动方向会传播给邻近的网格顶点
+
 【Rich Features】
 - 利用FAST算子对相邻帧进行特征点提取
 - 特征点需要分布均匀
+
 【Motion Propagation】
 - 每对特征点会产生一个运动向量（如fig.2a）
 - motion通过当前帧和前一帧间计算
 - 当前帧进行网格划分
 - 特征点的运动方向复制给邻近的网格顶点（如fig.2b）
 - 显然一个网格顶点的运动方向会受到邻近多个特征点的共同影响
+
 【Median Filters】
 - （接上条）通过中值滤波确定每个网格顶点的运动方向
 - 同时在空间上进行中值滤波，去除掉由 mismatched 特征点/运动物体 带来的outlier motion
 
 2. 运动累积
-[图片]
+<img width="474" height="250" alt="image" src="https://github.com/user-attachments/assets/ae6634b5-9d69-43e4-bcb5-fddb2f76426d" />
+
 【符号表示】
 - Ft表示第t帧的meshflow，由t指向t-1
 - 第一帧的meshflow为0
+
 【对齐】
 - 降噪第t帧需要将邻近其他帧对齐到t
 - 对于t-2帧，对齐时，采用Ft近似替代t到t-2帧的meshflow（提高效率，减少运算）
+
 【追踪】
 - Motion tracks VS pixel profiles （fig.3）
 - 采取pixel profiles策略：通过相邻帧的motion累积，近似非相邻帧的motion
 - s、t为帧index，P(st)为由s指向t的meshflow
-[图片]
+<img width="373" height="78" alt="image" src="https://github.com/user-attachments/assets/772740ff-e9bf-438d-ab1a-ba34a8eb61c2" />
 - 窗口内多帧对齐到中间帧
+
 3. 融合
 - 多帧对齐之后，对同像素位置的所有像素进行求平均
 - 求平均时，一些像素需要剔除掉（如misalignments,occlusions or dynamic objects）
