@@ -1,3 +1,58 @@
+# 【NLM】FAST NON-LOCAL ALGORITHM FOR IMAGE DENOISING
+
+【论文链接】[FAST NON-LOCAL ALGORITHM FOR IMAGE DENOISING](https://ieeexplore.ieee.org/document/5414044)
+
+【abstract】提出了一种基于多尺度的nlm优化算法，借助积分图计算窗口内灰度均值，基于均值过滤掉窗口内一些像素，减少了参与运算的像素
+
+## Methods
+
+### SI 积分图
+<img width="486" height="307" alt="image" src="https://github.com/user-attachments/assets/c00eecd6-7120-4cac-8a77-3c5c1aa64806" />
+
+- 借助积分图的概念，可以较快的算出特定region的累积值：
+
+<img width="402" height="98" alt="image" src="https://github.com/user-attachments/assets/fd0e3be3-c6b2-475e-8191-c7a519d3cb08" />
+
+### 基于多尺度方式的邻域对比
+
+<img width="556" height="693" alt="image" src="https://github.com/user-attachments/assets/ad79f575-0af4-4c66-8cd2-bc3054842ea4" />
+
+【key points】
+- 原始nlm算法在给邻域内像素赋权重时，是逐像素对比该像素邻域窗口和中心像素邻域窗口的相似性
+
+- 本文的方法是将逐像素邻域窗口相似性对比，替换成该像素和中心像素在多尺度图层上对应位置的灰度值对比
+
+- 在每一个小尺度图上，某像素的值对应的是原始尺寸图上特定大小窗口的均值，如fig2
+
+- 计算公式：
+
+<img width="309" height="60" alt="image" src="https://github.com/user-attachments/assets/a8c3dfda-193d-440b-9828-dbc45bdbe6b3" />
+
+  - w(i,j)是基于两个像素之间的相似性得到的权重：
+
+<img width="470" height="99" alt="image" src="https://github.com/user-attachments/assets/aecd5afe-b801-4228-99b8-90a8008bab2f" />
+
+  - Ilvl (xi , yi )是在lvl层上xi、yi的取值，其代表的是原始图上特定size窗口的均值，基于积分图计算：
+
+<img width="495" height="124" alt="image" src="https://github.com/user-attachments/assets/64bc3a3b-1b43-455b-b9f0-89e36a7246dd" />
+
+<img width="878" height="878" alt="image" src="https://github.com/user-attachments/assets/c3d462bc-15fd-400c-b91d-2942edfcf49a" />
+
+  - glvl是一个高斯权重函数
+
+  - αlvl是一个放缩系数
+
+### 过滤掉邻域内的不相似像素
+
+【key points】
+- 通过计算像素间9*9窗口均值的比值来过滤不相似的像素
+
+<img width="565" height="241" alt="image" src="https://github.com/user-attachments/assets/a405ba98-63d9-4876-8459-117c2e802ebf" />
+
+- 通过方差V（lvl-3）、均值I（lvl-3）的比值，判断是否相似
+
+----
+
 # Non-local mean非局部均值滤波
 
 参考：[mp.weixin.qq.com](https://mp.weixin.qq.com/s?__biz=Mzk0NjE2NDcxMw%3D%3D&chksm=c30b0280f47c8b961f28d76ce6901c53acb9c67bd05c2f7fc9acd74a6b8fb80f3dc363d4f7f3&idx=1&mid=2247484422&scene=21&sn=b987722a0de662a51cda519009996021#wechat_redirect)
