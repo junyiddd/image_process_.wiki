@@ -32,12 +32,12 @@ padding：halfKernelSize + halfSearchSize
 参考：[mp.weixin.qq.com](https://mp.weixin.qq.com/s?__biz=Mzk0NjE2NDcxMw%3D%3D&chksm=c30b078ef47c8e988f3de1ae36fb7e1334090a8c9d9901372d8003434ea7187bd16f7f27ac71&idx=1&mid=2247483656&scene=21&sn=4f195f185773670dbae9899ebd6d28bd#wechat_redirect)
 
 每个像素点的积分值，就是以图像左上角像素点为左上角顶点，以该像素点为右下角顶点的矩形中包含的所有元素之和。如下图所示，点(x,y)处的积分值为矩形区域中所有像素之和（包括该点）。
-[图片]
+<img width="763" height="612" alt="image" src="https://github.com/user-attachments/assets/f18fe257-f748-4133-8a97-2fe4efb80272" />
 
 优化1：实际计算不会每个像元依次计算积分值，可以：
 
 L(x,y) = L(x-1,y) + L(x,y-1) - L(x-1,y-1) + I(x,y)
-[图片]
+<img width="763" height="612" alt="image" src="https://github.com/user-attachments/assets/02f3dd39-6c5d-4ded-9bb6-89b46885cd70" />
 
 注意考虑边界问题：
 对于第一行：
@@ -51,15 +51,15 @@ L(x,y) = L(x-1,y) + L(x,y-1) - L(x-1,y-1) + I(x,y)
         I(0,y) = I(0,y-1) + pixel(0,y)，x=0，y>0
 
 优化2：只需要计算I(x,y-1)和点(x,y)所在行的前缀和即可
-[图片]
-[图片]
+<img width="1080" height="483" alt="image" src="https://github.com/user-attachments/assets/e60e8f4f-cb66-4f24-9c26-e26b3e52400c" />
+<img width="349" height="70" alt="image" src="https://github.com/user-attachments/assets/96028c06-a1aa-4f36-9f34-63f32eb3c7eb" />
 
 优化3：CUDA并行计算
 
 1. 计算行前缀和
 
 2. 计算列前缀和，得到积分图
-[图片]
+<img width="841" height="1078" alt="image" src="https://github.com/user-attachments/assets/30be0fe7-4d8a-4389-8b14-206772ed3b95" />
 
 并行计算：
 1. 开启m个线程，每个线程分别对应原图像的一行，负责计算该行的前缀和，所有线程并行计算。该步骤计算结束之后，得到了m*n的行前缀和图像。
@@ -71,17 +71,30 @@ L(x,y) = L(x-1,y) + L(x,y-1) - L(x-1,y-1) + I(x,y)
 在分行、分列的基础上，进一步分块并行运算：
 
 1. 每行数据每4个像元为一组，开启m*(n/4)个线程，每个线程计算每块数据中四个像元的前缀和：
-[图片]
+<img width="1040" height="768" alt="image" src="https://github.com/user-attachments/assets/62b3f769-94a2-4d95-978c-443e88074f7b" />
 
 2. 开启m（行）个线程，依次取出每行数据中每块数据的最后一个数据，组成数组，计算前缀和：
-[图片]
+<img width="1080" height="763" alt="image" src="https://github.com/user-attachments/assets/2caa0fde-3dc4-4b65-b81c-6f10fea47dde" />
 
 3. 开启m*（n/4 -1）个线程，每行从第二块数据块开始，将每个数据加上前一个数据（最后一个数据除外）
-[图片]
-[图片]
+<img width="1022" height="775" alt="image" src="https://github.com/user-attachments/assets/668bfd5b-ffc4-402b-9684-906c6f69d6ea" />
+
+<img width="1022" height="775" alt="image" src="https://github.com/user-attachments/assets/2ae580eb-f5a3-46fe-9766-82c872bca144" />
 
 4. 列同理：
-[图片]
-[图片]
-[图片]
-[降噪模块算法笔记.pdf](https://github.com/user-attachments/files/21911677/default.pdf)
+<img width="1080" height="586" alt="image" src="https://github.com/user-attachments/assets/c1d8bbdb-4f9f-4b91-bb3d-e4c4361fd998" />
+
+<img width="1080" height="537" alt="image" src="https://github.com/user-attachments/assets/0af98bfb-616a-4409-944c-7bb8dad15578" />
+
+<img width="1080" height="614" alt="image" src="https://github.com/user-attachments/assets/afc0e026-ac6a-44f1-b827-bba037122eb6" />
+
+## 积分图优化的NLM
+
+### 多尺度NLM
+通过对输入图像进行拉普拉斯金字塔拆分（比如三层，分别对应低、中、高频）。逐层地进行nlm滤波处理
+
+  1. 对低频层L进行NLM滤波，滤波后和中频层残差进行重建，得到M
+  2. 对中频层M进行NLM滤波，滤波后和高频层残差进行重建，得到H
+  3. 最后对H进行NLM滤波得到结果，输出
+
+### 多尺度权重逼近
