@@ -84,3 +84,4 @@ L(x,y) = L(x-1,y) + L(x,y-1) - L(x-1,y-1) + I(x,y)
 [图片]
 [图片]
 [图片]
+[降噪模块算法笔记.pdf](https://github.com/user-attachments/files/21911677/default.pdf)
