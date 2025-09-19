@@ -60,3 +60,32 @@
 ### Fast variational refinement
 
 <img width="493" height="69" alt="image" src="https://github.com/user-attachments/assets/afe0ac93-19b4-4c7a-8f1f-42ee5c902212" />
+
+----------------
+# 【Optical Flow】Lucas-Kanade 20 Years On: A Unifying Framework
+
+【论文链接】[Lucas-Kanade 20 Years On: A Unifying Framework - International Journal of Computer Vision](https://link.springer.com/article/10.1023/B:VISI.0000011205.11775.fd)
+
+## Lucas-Kanade
+
+对齐模板图像T和输入影像I，通常T和I为子窗口，warp可以表示如下：
+
+<img width="268" height="76" alt="image" src="https://github.com/user-attachments/assets/b800d66e-14de-449c-a858-d05dcceb6485" />
+
+P（p1, p2）对应的就是光流，简单来说就是偏移量dx、dy
+
+1. 目标：最小化模板与输入图像warp之后差值的平方
+
+I(W(x;p))的取值需要内插，因为偏移量p可能并不是整数
+
+<img width="280" height="61" alt="image" src="https://github.com/user-attachments/assets/baf6939c-4d58-42f1-8a52-5b1538210581" />
+
+LK法最小化上式的思路: 先假定一个p，通过迭代Δp，直到p收敛或小于某个设定阈值
+
+<img width="892" height="148" alt="image" src="https://github.com/user-attachments/assets/daf96368-4b89-4a48-a332-fd39885511bd" />
+
+<img width="611" height="377" alt="image" src="https://github.com/user-attachments/assets/8bb494cc-a8b3-44c6-99e4-e924cf29cd8e" />
+
+## Inverse Compositional Image Alignment
+
+逆向光流
