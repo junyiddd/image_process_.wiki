@@ -45,3 +45,7 @@
 - 最终Wij可以表示为：
 
 <img width="482" height="92" alt="image" src="https://github.com/user-attachments/assets/782aa41f-541e-4867-bb0e-c6af30e1427d" />
+
+--------
+[画质算法组-实习答辩-段竣译.pdf](https://github.com/user-attachments/files/22457119/-.-.pdf)
+
